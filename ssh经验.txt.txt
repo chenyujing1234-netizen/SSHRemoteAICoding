@@ -1,0 +1,50 @@
+解决方法1：使用Cursor 的 Remote-SSH 插件
+	                                             --- 添加插件： 在梯子时，左上角，选择“插件”，搜索 Remote-SSH 插件并安装
+	                                             --- 配置远程服务器
+	                                                 ~/.ssh/config
+	                                                  Host server_tencent
+							    HostName 124.221.115.174
+							    User root
+							    Port 22
+							    --- 但当连接阿里服务器时，一直连不上
+							        --- 解决方法：使用“密钥认证” 绕过密码输入
+							            ---在电脑端cmd里： ssh-keygen -t ed25519
+							                一路回车，不要给私钥设密码，否则使用时仍会提示输入密码
+							             --- 在服务端
+							                 vim /etc/ssh/sshd_config
+							                     PubkeyAuthentication yes
+							                 systemctl restart sshd 
+							                 把电脑端里的id_ed25519文件内容追加到服务端的~/.ssh/authorized_keys 未尾
+							                 mkdir -p ~/.ssh
+									chmod 700 ~/.ssh
+									echo "粘贴刚才复制的公钥内容" >> ~/.ssh/authorized_keys
+									chmod 600 ~/.ssh/authorized_keys
+							                 --- 如果是腾讯，文件是：
+							                     C:\Users\admin/.ssh/key_tencent
+							                 --- 然后重启ssh服务
+							             --- 在 Cursor 里配置使用这把私钥
+							                 打开 SSH 配置文件，追加：
+							                 IdentityFile ~/.ssh/id_ed25519
+							                 PasswordAuthentication no 
+							             --- 最后检查： 
+							                 echo "=== 检查 authorized_keys 内容 ==="
+cat ~/.ssh/authorized_keys 2>/dev/null | head -1 || echo "文件不存在或为空"
+
+echo -e "\n=== 检查权限 ==="
+ls -ld ~/.ssh ~/.ssh/authorized_keys 2>/dev/null
+
+echo -e "\n=== 检查 SSH 配置 ==="
+grep -E "^PubkeyAuthentication|^PasswordAuthentication" /etc/ssh/sshd_config
+
+echo -e "\n=== 检查 SELinux/AppArmor ==="
+getenforce 2>/dev/null || echo "SELinux 未安装/未启用"
+							             --- 测试是否可以免密码： 
+							                 ssh -i C:\Users\admin\.ssh\id_ed25519_vm -vvv root@192.168.79.129
+							        --- 现在在客户端  ssh -i C:\Users\admin\.ssh\id_ed25519_vm -vvv root@192.168.81.129可以免密码正常连，可是   ssh root@192.168.81.129  却是要求密码。C:\Users\admin\.ssh\config  文件中有：
+Host server_vm
+    HostName 192.168.81.129
+    User root
+    Port 22
+    IdentityFile ~/.ssh/id_ed25519_vm
+    PasswordAuthentication no    
+                                                                  --- 解决方法：把 Host server_vm  改为 Host 192.168.81.129
