@@ -1,86 +1,86 @@
 ---
 name: "ssh-config-tool"
-description: "Automates SSH key generation, public key upload, and SSH config setup for remote cloud servers. Invoke when user needs to configure SSH connection to a remote server."
+description: "自动化 SSH 密钥生成、公钥上传和 SSH 配置设置。适用于用户需要配置到远程云服务器的 SSH 连接时使用。"
 ---
 
-# SSH Config Tool
+# SSH 配置工具
 
-This skill automates the configuration of SSH remote connections, including:
-- Generating SSH key pairs (Ed25519)
-- Uploading public keys to remote servers
-- Creating local SSH config entries
+此 Skill 可以自动化配置 SSH 远程连接，包括：
+- 生成 SSH 密钥对（Ed25519）
+- 上传公钥到远程服务器
+- 创建本地 SSH 配置文件
 
-## When to Use
+## 使用场景
 
-Use this skill when:
-- User wants to connect to a remote cloud server (Alibaba Cloud, Tencent Cloud, etc.)
-- User needs to configure SSH keys for passwordless authentication
-- User is setting up Remote-SSH for VSCode/Trae/Cursor
-- User asks to configure SSH connection automatically
+在以下情况使用此 Skill：
+- 用户想要连接到远程云服务器（阿里云、腾讯云等）
+- 用户需要配置 SSH 密钥实现免密码登录
+- 用户正在设置 VSCode/Trae/Cursor 的 Remote-SSH
+- 用户请求自动配置 SSH 连接
 
-## Bin Directory
+## Bin 目录
 
-The CLI tool is located at: `bin/ssh-config-tool.exe`
+CLI 工具位于：`bin/ssh-config-tool.exe`
 
-## Usage
+## 使用方法
 
-### Auto Mode (Recommended)
+### 一键配置（推荐）
 
-Complete SSH configuration in one command:
+一条命令完成所有 SSH 配置：
 
 ```bash
-ssh-config-tool auto --host <IP> --port <PORT> --username <USER> --password <PASS> [--hostname <NAME>] [--key-name <KEY>]
+ssh-config-tool auto --host <IP> --port <端口> --username <用户名> --password <密码> [--hostname <连接名>] [--key-name <密钥名>]
 ```
 
-Example:
+示例：
 ```bash
 ssh-config-tool auto --host 192.168.81.129 --port 22 --username root --password chenyj --hostname my_server
 ```
 
-### Step-by-Step Mode
+### 分步配置模式
 
-**Step 1: Generate SSH Key Pair**
+**步骤 1: 生成 SSH 密钥对**
 ```bash
-ssh-config-tool generate --host <IP> --username <USER> [--key-name id_ed25519] [--force]
+ssh-config-tool generate --host <IP> --username <用户名> [--key-name id_ed25519] [--force]
 ```
 
-**Step 2: Upload Public Key to Server**
+**步骤 2: 上传公钥到服务器**
 ```bash
-ssh-config-tool upload --host <IP> --port <PORT> --username <USER> --password <PASS> [--key-name id_ed25519]
+ssh-config-tool upload --host <IP> --port <端口> --username <用户名> --password <密码> [--key-name id_ed25519]
 ```
 
-**Step 3: Create SSH Config**
+**步骤 3: 创建 SSH 配置文件**
 ```bash
-ssh-config-tool config --host <IP> --port <PORT> --username <USER> [--hostname <NAME>] [--key-name id_ed25519]
+ssh-config-tool config --host <IP> --port <端口> --username <用户名> [--hostname <连接名>] [--key-name id_ed25519]
 ```
 
-## Parameters
+## 参数说明
 
-| Parameter | Description | Required |
-|-----------|-------------|----------|
-| `--host` | Server IP address | Yes (for auto/config/upload) |
-| `--port` | SSH port (default: 22) | No |
-| `--username` | SSH username | Yes |
-| `--password` | SSH password | Yes (for auto/upload) |
-| `--hostname` | Connection name in SSH config | No (defaults to IP) |
-| `--key-name` | SSH key file name | No (default: id_ed25519) |
-| `--force` | Force regenerate key | No |
+| 参数 | 说明 | 必填 |
+|------|------|------|
+| `--host` | 服务器 IP 地址 | 是（auto/config/upload） |
+| `--port` | SSH 端口（默认：22） | 否 |
+| `--username` | SSH 用户名 | 是 |
+| `--password` | SSH 密码 | 是（auto/upload） |
+| `--hostname` | SSH 配置中的连接名称 | 否（默认为 IP） |
+| `--key-name` | SSH 密钥文件名 | 否（默认：id_ed25519） |
+| `--force` | 强制重新生成密钥 | 否 |
 
-## Output
+## 输出说明
 
-The tool will:
-1. Generate SSH key pair at `~/.ssh/<key-name>`
-2. Upload public key to server's `~/.ssh/authorized_keys`
-3. Create/update SSH config at `~/.ssh/config`
+此工具会：
+1. 在 `~/.ssh/<密钥名>` 生成 SSH 密钥对
+2. 将公钥上传到服务器的 `~/.ssh/authorized_keys`
+3. 在 `~/.ssh/config` 创建/更新 SSH 配置
 
-## Post-Configuration
+## 配置后操作
 
-After successful configuration, you can connect to the server using:
-- CLI: `ssh <hostname>` or `ssh <IP>`
-- VSCode/Trae/Cursor: Install "Remote - SSH" plugin and connect using the hostname
+配置成功后，可以通过以下方式连接服务器：
+- 命令行：`ssh <连接名>` 或 `ssh <IP>`
+- VSCode/Trae/Cursor：安装 "Remote - SSH" 插件，然后使用连接名连接
 
-## Exit Codes
+## 退出码
 
-- `0`: Success
-- `1`: Failure
-- `130`: Cancelled by user (Ctrl+C)
+- `0`：成功
+- `1`：失败
+- `130`：用户取消（Ctrl+C）
