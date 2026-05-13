@@ -25,27 +25,20 @@ def generate_keypair(key_path, comment):
 
     log(f"Generating SSH key pair: {key_path}")
 
-    batch_file = tempfile.mktemp(suffix='.bat', prefix='ssh_key_')
-    with open(batch_file, 'w', encoding='utf-8') as f:
-        f.write(f'''@echo off
-chcp 65001 >nul
-echo Generating SSH key pair...
-echo.
-echo Please press Enter twice (use empty password):
-echo.
-ssh-keygen -t ed25519 -f "{key_path}" -C "{comment}"
-''')
-
-    process = subprocess.Popen(
-        ['cmd', '/c', 'start', '/wait', batch_file],
-        creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == 'win32' else 0
-    )
-    process.wait(timeout=60)
-
     try:
-        os.remove(batch_file)
-    except:
-        pass
+        result = subprocess.run(
+            ['ssh-keygen', '-t', 'ed25519', '-f', str(key_path), '-C', comment, '-N', '', '-P', ''],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == 'win32' else 0
+        )
+        if result.returncode != 0:
+            log(f"✗ Key generation failed: {result.stderr}")
+            return False
+    except Exception as e:
+        log(f"✗ Key generation failed: {e}")
+        return False
 
     if key_path.exists() and key_path.with_suffix('.pub').exists():
         log(f"✓ Key pair generated successfully!")
